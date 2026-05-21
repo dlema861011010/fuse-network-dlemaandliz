@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuse Network | Smart Wallet SDK & Flash Stablecoins</title>
+    <meta name="description" content="Fuse Wallet SDK - Create, manage, and interact with smart contract wallets. Powered by ERC-4337, Stripe Embed integration, and Fuse Flash Stablecoins.">
+    <style>
+        :root {
+            --primary: #b4f72c;
+            --primary-dark: #8bc222;
+            --bg-dark: #0a0e17;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2332;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a78bfa;
+            --accent-pink: #f472b6;
+            --gradient-start: #0a0e17;
+            --gradient-end: #1e1b4b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(180, 247, 44, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.03) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(1deg); }
+            66% { transform: translate(-20px, 20px) rotate(-1deg); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(10, 14, 23, 0.8);
+            border-bottom: 1px solid rgba(180, 247, 44, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: rgba(180, 247, 44, 0.1);
+            border: 1px solid rgba(180, 247, 44, 0.3);
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--primary), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #0a0e17;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(180, 247, 44, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Sections */
+        section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(180, 247, 44, 0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Integration Section */
+        .integrations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .integration-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .integration-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .integration-card.stripe::before {
+            background: linear-gradient(90deg, #635bff, #a78bfa);
+        }
+
+        .integration-card.flash::before {
+            background: linear-gradient(90deg, var(--primary), var(--accent-blue));
+        }
+
+        .integration-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .integration-card .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .integration-card.stripe .tag {
+            background: rgba(99, 91, 255, 0.15);
+            color: #a78bfa;
+        }
+
+        .integration-card.flash .tag {
+            background: rgba(180, 247, 44, 0.15);
+            color: var(--primary);
+        }
+
+        .integration-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .integration-card ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .integration-card ul li {
+            padding: 0.4rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .integration-card ul li::before {
+            content: '→ ';
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Code Block */
+        .code-section {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .code-dot.red { background: #ff5f57; }
+        .code-dot.yellow { background: #febc2e; }
+        .code-dot.green { background: #28c840; }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .code-block .comment { color: #6a737d; }
+        .code-block .command { color: var(--primary); }
+        .code-block .path { color: var(--accent-blue); }
+
+        /* Architecture Section */
+        .architecture {
+            text-align: center;
+        }
+
+        .arch-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .arch-node {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .arch-node:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(180, 247, 44, 0.1);
+        }
+
+        .arch-arrow {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .integrations {
+                grid-template-columns: 1fr;
+            }
+
+            .arch-diagram {
+                flex-direction: column;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">⚡ Fuse Network</div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#integrations">Integrations</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="https://github.com/fuseio/fuse-network" target="_blank">GitHub</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-badge">🚀 ERC-4337 Powered Smart Wallets</div>
+        <h1>
+            Build the Future with<br>
+            <span class="highlight">Fuse Wallet SDK</span>
+        </h1>
+        <p>
+            Create, manage, and interact with smart contract wallets. 
+            Non-custodial security meets gasless transactions—powered by 
+            Stripe Embed payments and Fuse Flash Stablecoins.
+        </p>
+        <div class="hero-buttons">
+            <a href="#get-started" class="btn btn-primary">Get Started</a>
+            <a href="https://github.com/fuseio/fuse-network" class="btn btn-secondary" target="_blank">View on GitHub</a>
+        </div>
+    </section>
+
+    <!-- Core Benefits -->
+    <section id="features">
+        <h2 class="section-title">Core Benefits</h2>
+        <p class="section-subtitle">
+            Everything you need to build powerful, user-friendly Web3 applications
+        </p>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🛡️</div>
+                <h3>Enhanced Security</h3>
+                <p>
+                    Fuse Smart Wallets are deployed as independent smart contracts bound to the user's EOA. 
+                    They are completely non-custodial, ensuring that only the rightful owner can control, 
+                    manage, or withdraw the assets.
+                </p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">⚡</div>
+                <h3>Superior User Experience</h3>
+                <p>
+                    By supporting gasless transactions where developers or sponsors can cover network fees, 
+                    the SDK removes massive friction for everyday users, making blockchain interactions feel 
+                    as seamless as traditional web applications.
+                </p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🛠️</div>
+                <h3>Streamlined Developer Experience</h3>
+                <p>
+                    The SDK abstracts away the steep learning curve of Web3 development. Complex mechanics 
+                    like cryptography, local wallet management, and direct smart contract interactions are 
+                    wrapped into simple, intuitive functions.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integrations Section -->
+    <section id="integrations">
+        <h2 class="section-title">Integrations</h2>
+        <p class="section-subtitle">
+            Powerful payment and stablecoin infrastructure built right in
+        </p>
+        <div class="integrations">
+            <div class="integration-card stripe fade-in">
+                <span class="tag">PAYMENTS</span>
+                <h3>💳 Stripe Embed</h3>
+                <p>
+                    Seamless fiat-to-crypto on-ramp powered by Stripe's embedded payment components. 
+                    Accept credit cards, bank transfers, and more—converting directly into on-chain assets.
+                </p>
+                <ul>
+                    <li>Embedded checkout with Stripe Elements</li>
+                    <li>Instant fiat-to-token conversion</li>
+                    <li>PCI-compliant payment processing</li>
+                    <li>Global payment method support</li>
+                    <li>Automated KYC/AML compliance</li>
+                </ul>
+            </div>
+            <div class="integration-card flash fade-in">
+                <span class="tag">STABLECOINS</span>
+                <h3>🪙 Fuse Flash Stablecoins</h3>
+                <p>
+                    Ultra-fast, low-cost stablecoin transfers on the Fuse network. Flash Stablecoins 
+                    enable instant settlements with minimal fees—ideal for commerce, payroll, and remittances.
+                </p>
+                <ul>
+                    <li>Sub-second transaction finality</li>
+                    <li>Near-zero gas fees</li>
+                    <li>Multi-currency stablecoin support</li>
+                    <li>Programmable payment flows</li>
+                    <li>Enterprise-grade throughput</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="architecture">
+        <h2 class="section-title">Architecture</h2>
+        <p class="section-subtitle">
+            Built on the ERC-4337 Account Abstraction standard
+        </p>
+        <div class="arch-diagram fade-in">
+            <div class="arch-node">User EOA</div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node">Smart Wallet</div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node">Bundler</div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node">EntryPoint</div>
+            <span class="arch-arrow">→</span>
+            <div class="arch-node">Fuse Network</div>
+        </div>
+    </section>
+
+    <!-- Get Started -->
+    <section id="get-started">
+        <h2 class="section-title">Get Started</h2>
+        <p class="section-subtitle">
+            Clone the repository and start building in minutes
+        </p>
+        <div class="code-section fade-in">
+            <div class="code-header">
+                <span class="code-dot red"></span>
+                <span class="code-dot yellow"></span>
+                <span class="code-dot green"></span>
+            </div>
+            <div class="code-block">
+                <span class="comment"># Clone the repository</span><br>
+                <span class="command">$</span> git clone <span class="path">https://github.com/fuseio/fuse-network.git</span> ~/Dev/fuse-network<br><br>
+                <span class="comment"># Install dependencies</span><br>
+                <span class="command">$</span> cd ~/Dev/fuse-network<br>
+                <span class="command">$</span> npm install<br><br>
+                <span class="comment"># Compile contracts</span><br>
+                <span class="command">$</span> npx hardhat compile<br><br>
+                <span class="comment"># Run tests</span><br>
+                <span class="command">$</span> npx hardhat test
+            </div>
+        </div>
+    </section>
+
+    <!-- Purpose -->
+    <section>
+        <div class="feature-card fade-in" style="max-width: 800px; margin: 0 auto; text-align: center; padding: 3rem;">
+            <div class="feature-icon">🎯</div>
+            <h3 style="font-size: 1.8rem; margin-bottom: 1rem;">Purpose of the SDK</h3>
+            <p style="font-size: 1.05rem; line-height: 1.8;">
+                The primary goal of the Fuse Wallet SDK is to <strong style="color: var(--primary);">democratize Web3 development</strong>. 
+                By providing highly secure, pre-built functions and utilities, it allows developers to integrate 
+                advanced smart wallet functionality into their applications efficiently, without needing to reinvent the wheel.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            Built with ⚡ by the Fuse Network community &nbsp;|&nbsp; 
+            <a href="https://github.com/fuseio/fuse-network" target="_blank">GitHub</a> &nbsp;|&nbsp;
+            <a href="https://fuse.io" target="_blank">fuse.io</a>
+        </p>
+        <p style="margin-top: 0.5rem; opacity: 0.6;">
+            ERC-4337 • Smart Wallets • Stripe Embed • Flash Stablecoins
+        </p>
+    </footer>
+
+    <!-- Scroll Animation Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-in').forEach(function(el) {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
